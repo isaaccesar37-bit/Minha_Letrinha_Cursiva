@@ -763,6 +763,21 @@
             pointer-events: none;
             filter: drop-shadow(0 8px 12px rgba(22, 74, 104, .35));
         }
+        .completion-score-total {
+            position: fixed;
+            z-index: 86;
+            transform: translate(-50%, -50%);
+            padding: .55rem 1rem;
+            border: 2px solid #8bd5f4;
+            border-radius: 999px;
+            color: #075985;
+            background: rgba(255, 255, 255, .97);
+            box-shadow: 0 4px 12px rgba(22, 74, 104, .22);
+            font-size: clamp(.8rem, 3.5vw, 1rem);
+            font-weight: 800;
+            white-space: nowrap;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body class="bg-sky-50 min-h-screen flex flex-col items-center justify-between p-4 select-none">
@@ -1406,7 +1421,8 @@
             const startX = letterRect.right + 3;
             const startY = letterRect.top - 2;
             const endX = boardRect.left + boardRect.width / 2;
-            const endY = boardRect.top + boardRect.height / 2;
+            const starSize = Math.min(window.innerWidth * .82, 21 * 16, window.innerHeight * .52);
+            const endY = Math.min(boardRect.top + boardRect.height / 2 - 18, window.innerHeight - starSize / 2 - 54);
             const deltaX = endX - startX;
             const deltaY = endY - startY;
             const flyingStar = document.createElement('span');
@@ -1432,16 +1448,31 @@
                 revealStar.alt = 'Parabéns! Você completou todas as letrinhas!';
                 revealStar.style.left = `${endX}px`;
                 revealStar.style.top = `${endY}px`;
+                revealStar.style.width = `${starSize}px`;
+                revealStar.style.height = `${starSize}px`;
                 document.body.appendChild(revealStar);
+                const scoreTotal = document.createElement('div');
+                scoreTotal.className = 'completion-score-total';
+                scoreTotal.textContent = `Pontuação total: ${score} estrelas`;
+                scoreTotal.setAttribute('aria-live', 'polite');
+                scoreTotal.style.left = `${endX}px`;
+                scoreTotal.style.top = `${endY + starSize / 2 + 24}px`;
+                document.body.appendChild(scoreTotal);
                 const reveal = revealStar.animate([
                     { transform: 'translate(-50%, -50%) scale(.18) rotate(-18deg)', opacity: 0 },
                     { transform: 'translate(-50%, -50%) scale(1.08) rotate(5deg)', opacity: 1, offset: .72 },
                     { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', opacity: 1 }
                 ], { duration: 750, easing: 'cubic-bezier(.18,.78,.26,1)', fill: 'forwards' });
+                scoreTotal.animate([
+                    { transform: 'translate(-50%, -50%) scale(.7)', opacity: 0 },
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }
+                ], { duration: 750, easing: 'cubic-bezier(.18,.78,.26,1)', fill: 'forwards' });
                 reveal.onfinish = () => window.setTimeout(() => {
                     const fade = revealStar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' });
+                    scoreTotal.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' });
                     fade.onfinish = () => {
                         revealStar.remove();
+                        scoreTotal.remove();
                         board.classList.remove('completion-blurred');
                     };
                 }, 2300);
@@ -1526,7 +1557,9 @@
                 window.setTimeout(() => {
                     document.getElementById('feedback-title').textContent = 'Parabéns, Você Brilhou!!!';
                     document.getElementById('feedback-text').textContent = 'Você conseguiu desenhar a letra Z! Continue assim!';
-                    document.getElementById('feedback-next-button').textContent = 'Continuar praticando ➜';
+                    const continueButton = document.getElementById('feedback-next-button');
+                    continueButton.textContent = 'Continuar praticando ➜';
+                    continueButton.onclick = continuePracticingZ;
                     document.getElementById('feedback-overlay').classList.remove('hidden');
                 }, 5900);
                 return;
@@ -1534,10 +1567,22 @@
             animateStarToScore();
             document.getElementById('feedback-title').textContent = `Parabéns! Letra '${currentLetter}'`;
             document.getElementById('feedback-text').textContent = `Você treinou perfeitamente a letrinha cursiva! Ganhou 10 estrelinhas ⭐`;
-            document.getElementById('feedback-next-button').textContent = 'Próxima Letra ➔';
+            const continueButton = document.getElementById('feedback-next-button');
+            continueButton.textContent = 'Próxima Letra ➔';
+            continueButton.onclick = nextLetter;
             document.getElementById('feedback-overlay').classList.remove('hidden');
         }
 
+        function continuePracticingZ() {
+            currentIndex = 0;
+            score = 0;
+            document.getElementById('score').textContent = score;
+            const continueButton = document.getElementById('feedback-next-button');
+            continueButton.textContent = 'Próxima Letra ➔';
+            continueButton.onclick = nextLetter;
+            loadLetter();
+            playSound('click');
+        }
         function nextLetter() {
             document.getElementById('feedback-next-button').textContent = 'Próxima Letra ➔';
             currentIndex = (currentIndex + 1) % alphabet.length;
