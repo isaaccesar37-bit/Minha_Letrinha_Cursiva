@@ -327,16 +327,264 @@
             #stroke-auto-note { display: block; padding: 0.4rem; }
             #stroke-auto-note span:last-child { font-size: 0.65rem; }
         }
-    </style>
+    
+        /* No celular em retrato, o seletor fica acima do quadro. */
+        @media (orientation: portrait) and (max-width: 640px) {
+            #game-layout {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: flex-start;
+                gap: 0.65rem;
+                width: 100%;
+                max-width: 48rem;
+            }
+            #letter-choice-panel {
+                order: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0.65rem 0.75rem;
+            }
+            #letter-choice-panel > div:first-child { gap: 0.35rem; }
+            #letter-choice-panel > div:first-child > span {
+                white-space: nowrap;
+                text-align: left;
+                font-size: 0.8rem;
+            }
+            #letter-selector {
+                flex-direction: row;
+                flex-wrap: nowrap;
+                width: 100%;
+                max-height: none;
+                min-height: 3rem;
+                overflow-x: auto;
+                overflow-y: hidden;
+                gap: 0.45rem;
+                padding: 0.2rem;
+                scroll-snap-type: x proximity;
+                -webkit-overflow-scrolling: touch;
+            }
+            #letter-selector button {
+                width: 2.75rem;
+                min-width: 2.75rem;
+                height: 2.75rem;
+                min-height: 2.75rem;
+                flex: 0 0 2.75rem;
+                scroll-snap-align: start;
+            }
+            #stroke-auto-note { order: 1; margin: 0; }
+            #practice-area {
+                order: 2;
+                width: 100%;
+                padding: 0.25rem 0;
+            }
+            #practice-area .canvas-container {
+                width: 100%;
+                height: clamp(16rem, 44svh, 24rem) !important;
+            }
+        }
+        /* Visual tátil infantil: paleta, relevo e acabamento. */
+        body {
+            color: #16466a;
+            background-color: #e7f6ff;
+            background-image:
+                repeating-linear-gradient(to bottom, transparent 0 37px, rgba(96,165,250,.11) 38px 39px, transparent 40px 76px),
+                radial-gradient(ellipse at 8% 0%, rgba(186,230,253,.75), transparent 34%),
+                radial-gradient(ellipse at 96% 88%, rgba(125,211,252,.32), transparent 32%),
+                linear-gradient(135deg, #effaff, #dff3ff 58%, #f3fbff);
+        }
+        body > header {
+            background: linear-gradient(180deg, #ffffff 0%, #f0faff 100%) !important;
+            border: 2px solid #b5e3fb !important;
+            border-bottom: 6px solid #76c6ed !important;
+            box-shadow: 0 7px 0 #c7eafa, 0 14px 26px rgba(24,105,159,.14) !important;
+        }
+        body > header > div:first-child > img {
+            border: 2px solid #b7e4f8;
+            box-shadow: 0 3px 0 #91cfe9, 0 5px 12px rgba(15,85,130,.16) !important;
+        }
+        body > header h1 { line-height: 1.08; }
+        body > header h1 .title-main,
+        body > header h1 .title-accent {
+            -webkit-text-stroke: 1px #075985;
+            paint-order: stroke fill;
+            text-shadow: 0 2px 0 #075985, 0 3px 0 rgba(7,89,133,.35);
+        }
+        body > header h1 .title-main { color: #fff; }
+        body > header h1 .title-accent { color: #ffd43b; }
+        body > header > div:last-child > label {
+            background: linear-gradient(#fff, #eaf8ff) !important;
+            border: 1px solid #80cbed !important;
+            border-bottom: 4px solid #54a9d2 !important;
+            border-radius: 1rem !important;
+            box-shadow: 0 3px 0 rgba(14,116,160,.12);
+        }
+        body > header button[onclick="openConfig()"] {
+            color: #fff !important;
+            background: linear-gradient(180deg, #7dd3fc, #38aee5) !important;
+            border: 1px solid #1595d0 !important;
+            border-bottom: 5px solid #0879b3 !important;
+            box-shadow: 0 3px 0 rgba(8,121,179,.18) !important;
+        }
+        body > header > div:last-child > div:last-child {
+            background: linear-gradient(180deg, #fff6c8, #ffe68a) !important;
+            border: 1px solid #f3c84d !important;
+            border-bottom: 5px solid #d69b12 !important;
+            box-shadow: 0 3px 0 rgba(168,115,4,.17);
+        }
+        body > header > div:last-child > div:last-child > span:first-child {
+            color: #f4b400;
+            filter: drop-shadow(0 2px 1px rgba(154,97,0,.45));
+            text-shadow: 0 1px 0 #fff4bb;
+        }
+        #letter-choice-panel {
+            background: linear-gradient(180deg, #ffffff, #f0faff) !important;
+            border: 2px solid #b9e6fb !important;
+            border-bottom: 6px solid #83cdec !important;
+            box-shadow: 0 6px 0 #c7eafa, 0 12px 22px rgba(24,105,159,.12) !important;
+        }
+        #letter-selector button {
+            position: relative;
+            background: linear-gradient(180deg, #fff, #f6fbff) !important;
+            color: #17628d !important;
+            border: 1px solid #c5e0f1 !important;
+            border-bottom: 4px solid #a9c5d9 !important;
+            border-radius: .85rem !important;
+            box-shadow: 0 3px 0 rgba(73,115,145,.14) !important;
+            transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+        }
+        #letter-selector button:active {
+            transform: translateY(3px) scale(.97) !important;
+            border-bottom-width: 1px !important;
+            box-shadow: 0 1px 0 rgba(73,115,145,.14) !important;
+        }
+        #letter-selector button.bg-sky-500 {
+            color: #fff !important;
+            background: linear-gradient(145deg, #38bdf8, #1687d0) !important;
+            border-color: #0879bd !important;
+            border-bottom-color: #075985 !important;
+            box-shadow: 0 4px 0 #075985, 0 6px 12px rgba(14,116,190,.25) !important;
+        }
+        #letter-selector button.bg-sky-500::after {
+            content: "★";
+            position: absolute;
+            top: 1px;
+            right: 3px;
+            color: #ffd43b;
+            font-size: .55rem;
+            line-height: 1;
+            text-shadow: 0 1px 0 #a56a00;
+        }
+        #stroke-auto-note {
+            background: linear-gradient(180deg, #fff, #f5fbff) !important;
+            border: 3px solid #fff !important;
+            outline: 1px solid #b7ddf0;
+            border-radius: 1.15rem !important;
+            box-shadow: 0 4px 0 #b9dbea, 0 8px 16px rgba(40,105,145,.12) !important;
+        }
+        #practice-area .canvas-container {
+            border: 2px solid #8bd5f4 !important;
+            border-bottom-color: #38a9df !important;
+            border-radius: 2rem !important;
+            background: #fff !important;
+            box-shadow: inset 0 0 0 4px rgba(139,213,244,.9), inset 0 5px 0 rgba(255,255,255,.95), 0 0 0 4px #8bd5f4, 0 7px 0 #167fb5, 0 14px 24px rgba(15,98,149,.2) !important;
+        }
+        .caligraphy-line {
+            background-color: #fff;
+            background-image:
+                linear-gradient(to right, transparent 8%, rgba(96,165,250,.28) 8%, rgba(96,165,250,.28) 8.15%, transparent 8.15%),
+                linear-gradient(to bottom, transparent 31.5%, #d7e7f2 31.5%, #d7e7f2 33%),
+                linear-gradient(to bottom, transparent 65.5%, #bdd8e9 65.5%, #bdd8e9 67%, transparent 67%),
+                linear-gradient(to bottom, #fff 0%, #fff 50%, #eef3f7 50%, #eef3f7 100%);
+            position: absolute;
+        }
+        .caligraphy-line::after {
+            content: "";
+            position: absolute;
+            left: 9%;
+            right: 4%;
+            top: 82%;
+            border-top: 2px dashed rgba(92,139,170,.36);
+        }
+        #drawCanvas { filter: drop-shadow(0 1px 2px rgba(13,93,183,.32)); }
+        #drawing-action-buttons button {
+            color: #fff !important;
+            border-radius: 1rem !important;
+            font-weight: 800 !important;
+            min-height: 3rem;
+            transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+        }
+        #drawing-action-buttons button:first-child {
+            background: linear-gradient(180deg, #ff887e, #ef5350) !important;
+            border: 1px solid #d9423e !important;
+            border-bottom: 5px solid #c0392b !important;
+            box-shadow: 0 3px 0 rgba(192,57,43,.18) !important;
+        }
+        #drawing-action-buttons button:last-child {
+            background: linear-gradient(180deg, #4da9ff, #1675df) !important;
+            border: 1px solid #1264c1 !important;
+            border-bottom: 5px solid #0056b3 !important;
+            box-shadow: 0 3px 0 rgba(0,86,179,.18) !important;
+        }
+        #drawing-action-buttons button:active {
+            transform: translateY(3px) scale(.99) !important;
+            border-bottom-width: 2px !important;
+            filter: brightness(.97);
+        }
+        #mobile-action-controls {
+            border-color: #c8e6f5 !important;
+        }
+        #mobile-action-controls > button,
+        #mobile-action-controls > label {
+            background: linear-gradient(180deg, #fff, #edf8ff) !important;
+            border: 1px solid #c4e2f3 !important;
+            border-bottom: 4px solid #a4c9dd !important;
+            border-radius: 1rem !important;
+            box-shadow: 0 3px 0 rgba(73,115,145,.12) !important;
+        }
+        #volume-control { accent-color: #1687e8; }
+        body > main > div:last-child {
+            color: #24648a !important;
+            background: rgba(255,255,255,.72);
+            border: 1px solid #d5ebf7;
+            border-radius: 1rem;
+            padding: .5rem .8rem !important;
+        }
+        body > footer {
+            color: #47728b !important;
+            border-color: #bfdeed !important;
+        }
+        body { isolation: isolate; }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 10px;
+            z-index: -1;
+            pointer-events: none;
+            opacity: .32;
+            background:
+                repeating-linear-gradient(135deg, #5da6ca 0 2px, transparent 2px 9px) left top / 72px 3px no-repeat,
+                repeating-linear-gradient(45deg, #5da6ca 0 2px, transparent 2px 9px) right top / 72px 3px no-repeat,
+                repeating-linear-gradient(45deg, #5da6ca 0 2px, transparent 2px 9px) left bottom / 72px 3px no-repeat,
+                repeating-linear-gradient(135deg, #5da6ca 0 2px, transparent 2px 9px) right bottom / 72px 3px no-repeat;
+        }
+        @media (max-width: 640px) {
+            body > header > div:first-child > img {
+                width: 76px !important;
+                height: 76px !important;
+                flex: 0 0 76px;
+            }
+        }
+</style>
 </head>
 <body class="bg-sky-50 min-h-screen flex flex-col items-center justify-between p-4 select-none">
 
     <!-- Cabeçalho -->
     <header class="w-full max-w-5xl flex items-center justify-between gap-3 bg-white/90 px-4 md:px-7 py-4 rounded-3xl shadow-xl shadow-blue-100/70 border border-white border-b-4 border-sky-200">
         <div class="flex items-center space-x-3">
-            <span class="text-3xl bg-sky-100 w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner">✏️</span>
+            <img src="./Logo Jogo.png" alt="Logo Minha Letrinha Cursiva" class="w-24 h-24 flex-none rounded-2xl bg-sky-100 object-contain shadow-inner">
             <div>
-                <h1 class="text-2xl md:text-3xl font-bold text-sky-700">Minha Letrinha Cursiva</h1>
+                <h1 class="text-2xl md:text-3xl font-bold text-sky-700"><span class="title-main">Minha Letrinha</span> <span class="title-accent">CURSIVA</span></h1>
                 <p class="text-xs md:text-sm text-slate-500">Pratique o traçado cobrindo a letrinha de referência!</p>
             </div>
         </div>
@@ -789,7 +1037,8 @@
 
             const currentLetter = letterCase === 'upper' ? alphabet[currentIndex].toUpperCase() : alphabet[currentIndex];
             const availableW = w * 0.8;
-            const availableH = h * 0.8;
+            const availableH = h * 0.72;
+            const verticalOffset = h * 0.055;
 
             if (customImages[currentLetter] && customImages[currentLetter].complete) {
                 const img = customImages[currentLetter];
@@ -798,7 +1047,7 @@
                 const customW = bounds.width * scale;
                 const customH = bounds.height * scale;
                 const customDx = (w - customW) / 2;
-                const customDy = (h - customH) / 2;
+                const customDy = (h - customH) / 2 - verticalOffset;
 
                 setStrokeWidth(sourceStrokeWidth * scale);
                 context.drawImage(img, bounds.x, bounds.y, bounds.width, bounds.height, customDx, customDy, customW, customH);
@@ -818,7 +1067,7 @@
                 const finalMetrics = context.measureText(currentLetter);
                 context.textAlign = 'center';
                 context.textBaseline = 'alphabetic';
-                const baselineY = (h + finalMetrics.actualBoundingBoxAscent - finalMetrics.actualBoundingBoxDescent) / 2;
+                const baselineY = (h + finalMetrics.actualBoundingBoxAscent - finalMetrics.actualBoundingBoxDescent) / 2 - verticalOffset;
                 context.fillStyle = '#1e293b';
                 context.fillText(currentLetter, w / 2, baselineY);
             }
