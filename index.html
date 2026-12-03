@@ -575,6 +575,49 @@
                 flex: 0 0 76px;
             }
         }
+        @media (max-width: 380px) {
+            body > header {
+                padding-left: 0.55rem !important;
+                padding-right: 0.55rem !important;
+                gap: 0.45rem !important;
+            }
+            body > header > div:last-child {
+                display: grid !important;
+                grid-template-columns: max-content max-content minmax(0, 1fr);
+                align-items: center;
+                justify-content: stretch;
+                gap: 0.35rem !important;
+                width: 100%;
+                min-width: 0;
+            }
+            body > header > div:last-child > label {
+                grid-column: 1 / -1;
+                justify-self: start;
+                max-width: 100%;
+                min-width: 0;
+            }
+            body > header > div:last-child > button {
+                min-width: 0;
+                padding-left: 0.55rem !important;
+                padding-right: 0.55rem !important;
+            }
+            body > header > div:last-child > div:last-child {
+                grid-column: 3;
+                min-width: 0;
+                max-width: 100%;
+                justify-content: space-between;
+                gap: 0.25rem !important;
+                padding: 0.25rem 0.4rem !important;
+            }
+            body > header > div:last-child > div:last-child > span:first-child { font-size: 1rem; }
+            body > header > div:last-child > div:last-child > span#score { font-size: 1rem; }
+            body > header > div:last-child > div:last-child > button {
+                width: 1.75rem !important;
+                height: 1.75rem !important;
+                min-width: 1.75rem;
+                padding: 0 !important;
+            }
+        }
 </style>
 </head>
 <body class="bg-sky-50 min-h-screen flex flex-col items-center justify-between p-4 select-none">

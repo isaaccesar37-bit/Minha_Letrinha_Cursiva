@@ -1,11 +1,11 @@
-const CACHE_NAME = 'letrinha-cursiva-v6';
+const CACHE_NAME = 'letrinha-cursiva-v7';
 const APP_URL = new URL('./index.html', self.location).href;
 const SHELL_URLS = [
   APP_URL,
   new URL('./manifest.webmanifest', self.location).href,
-  new URL('./icons/icon-192.png', self.location).href,
-  new URL('./icons/icon-512.png', self.location).href,
-  new URL('./icons/icon-512-maskable.png', self.location).href
+  new URL('./icons/install-icon-192.png', self.location).href,
+  new URL('./icons/install-icon-512.png', self.location).href,
+  new URL('./icons/install-icon-maskable-512.png', self.location).href
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL_URLS)).then(() => self.skipWaiting()));
