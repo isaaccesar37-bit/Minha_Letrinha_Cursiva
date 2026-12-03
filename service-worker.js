@@ -1,4 +1,4 @@
-const CACHE_NAME = 'letrinha-cursiva-v20';
+const CACHE_NAME = 'letrinha-cursiva-v21';
 const APP_URL = new URL('./index.html', self.location).href;
 const SHELL_URLS = [
   APP_URL,

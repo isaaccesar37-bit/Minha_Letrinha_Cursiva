@@ -419,7 +419,7 @@
             border-radius: 1rem !important;
             box-shadow: 0 3px 0 rgba(14,116,160,.12);
         }
-        body > header button[onclick="openConfig()"] {
+        body > header button[onclick="openConfig()"], body > header #fullscreen-toggle {
             color: #fff !important;
             background: linear-gradient(180deg, #7dd3fc, #38aee5) !important;
             border: 1px solid #1595d0 !important;
@@ -729,6 +729,7 @@
             <button onclick="openConfig()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold text-sm transition shadow-sm flex items-center gap-2 border border-slate-200">
                 ⚙️ <span class="hidden md:inline">Letras</span>
             </button>
+            <button id="fullscreen-toggle" type="button" aria-label="Ativar tela cheia" title="Ativar tela cheia" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold text-lg transition shadow-sm border border-slate-200" aria-pressed="false">⛶</button>
             <div class="flex items-center gap-2 bg-sky-100 px-4 py-2 rounded-xl border border-sky-200">
                 <span class="score-star" aria-hidden="true"><svg viewBox="0 0 48 48" role="presentation"><defs><linearGradient id="scoreStarGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset=".52" stop-color="#ffc928"/><stop offset="1" stop-color="#f2a900"/></linearGradient></defs><path d="M24 3.5 30 17l14.5 1.2-11 9.5 3.4 14.1L24 34.2 11.1 41.8l3.4-14.1-11-9.5L18 17z" fill="url(#scoreStarGold)" stroke="#c88710" stroke-width="2.2" stroke-linejoin="round"/><path d="m18.6 18 3.4-8.2 2.4 8.1" fill="none" stroke="#fffbd1" stroke-width="2.3" stroke-linecap="round" opacity=".9"/></svg></span>
                 <span id="score" class="font-bold text-sky-800 text-lg">0</span>
@@ -1613,6 +1614,47 @@
             loadLetter();
         };
     </script>
+<script>
+(() => {
+    const fullscreenButton = document.getElementById('fullscreen-toggle');
+    const fullscreenMedia = window.matchMedia('(display-mode: fullscreen)');
+    const updateFullscreenButton = () => {
+        const active = Boolean(document.fullscreenElement) || fullscreenMedia.matches;
+        fullscreenButton.setAttribute('aria-pressed', String(active));
+        fullscreenButton.setAttribute('aria-label', active ? 'Desativar tela cheia' : 'Ativar tela cheia');
+        fullscreenButton.title = active ? 'Desativar tela cheia' : 'Ativar tela cheia';
+        fullscreenButton.textContent = active ? '⤢' : '⛶';
+    };
+    const enterFullscreen = async () => {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+        }
+    };
+    fullscreenButton.addEventListener('click', async () => {
+        try {
+            if (document.fullscreenElement) {
+                localStorage.setItem('fullscreenEnabled', 'false');
+                await document.exitFullscreen();
+            } else {
+                localStorage.setItem('fullscreenEnabled', 'true');
+                await enterFullscreen();
+            }
+        } catch (error) {
+            alert('Este navegador não permite alternar para tela cheia. Instale o app ou use um navegador compatível.');
+        }
+        updateFullscreenButton();
+    });
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+    fullscreenMedia.addEventListener?.('change', updateFullscreenButton);
+    if (localStorage.getItem('fullscreenEnabled') !== 'false') {
+        document.addEventListener('pointerdown', event => {
+            if (event.target.closest('#fullscreen-toggle')) return;
+            enterFullscreen().catch(() => {});
+        }, { once: true });
+    }
+    updateFullscreenButton();
+})();
+</script>
 <script>
 (() => {
     let installPrompt = null;
