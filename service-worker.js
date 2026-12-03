@@ -1,10 +1,10 @@
-const CACHE_NAME = 'letrinha-cursiva-v34';
+const CACHE_NAME = 'letrinha-cursiva-v35';
 const APP_URL = new URL('./index.html', self.location).href;
 const SHELL_URLS = [
   APP_URL,
   new URL('./manifest.webmanifest', self.location).href,
   new URL('./fundo-caderno.png', self.location).href,
-  new URL('./Estrela%20Parabens.png', self.location).href,
+
   new URL('./icons/app-mark-192.png', self.location).href,
   new URL('./icons/app-mark-512.png', self.location).href,
   new URL('./icons/app-mark-maskable-512.png', self.location).href
