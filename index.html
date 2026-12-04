@@ -30,6 +30,20 @@
             touch-action: none;
         }
         /* Caderno de caligrafia de 3 linhas */
+        .canvas-container::before {
+            content: "";
+            position: absolute;
+            z-index: 12;
+            left: 0;
+            top: 8px;
+            bottom: 8px;
+            width: 40px;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2244%22%20viewBox%3D%220%200%2040%2044%22%3E%3Cpath%20d%3D%22M8.3%2021.7%20C8.5%2019.3%2010%2017.5%2012.3%2017.5%20C14.7%2017.4%2016%2019.4%2015.8%2021.8%20C15.8%2024%2014.2%2025.4%2011.9%2025%20C9.7%2025%208.1%2023.8%208.3%2021.7%20Z%22%20fill%3D%22%23eef3f7%22%20stroke%3D%22%23475569%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M9.4%2019.4%20C10.4%2018.2%2012.7%2018%2014.1%2018.9%22%20fill%3D%22none%22%20stroke%3D%22%239ca3af%22%20stroke-width%3D%22.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M9.1%2023.3%20C10.2%2024.7%2013.2%2024.7%2014.8%2023.2%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%22.65%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: repeat-y;
+            background-position: left top;
+            background-size: 40px 44px;
+        }
         .caligraphy-line {
             background-image:
                 linear-gradient(to right, transparent 8%, rgba(147, 197, 253, 0.28) 8%, rgba(147, 197, 253, 0.28) 8.15%, transparent 8.15%),
@@ -465,13 +479,13 @@
             box-shadow: inset 0 0 0 4px rgba(139,213,244,.9), inset 0 5px 0 rgba(255,255,255,.95), 0 0 0 4px #8bd5f4, 0 7px 0 #167fb5, 0 14px 24px rgba(15,98,149,.2) !important;
         }
         .caligraphy-line {
-            background-color: #fff;
+            background-color: #eef3f7;
             background-image:
                 linear-gradient(to right, transparent 8%, rgba(96,165,250,.28) 8%, rgba(96,165,250,.28) 8.15%, transparent 8.15%),
                 linear-gradient(to right, transparent 9%, rgba(110,148,174,.42) 9%, rgba(110,148,174,.42) 96%, transparent 96%),
                 linear-gradient(to right, transparent 9%, rgba(110,148,174,.42) 9%, rgba(110,148,174,.42) 96%, transparent 96%),
                 linear-gradient(to right, transparent 9%, rgba(74,139,190,.55) 9%, rgba(74,139,190,.55) 96%, transparent 96%),
-                linear-gradient(to bottom, #fff 0%, #fff 50%, #eef3f7 50%, #eef3f7 100%);
+                linear-gradient(#eef3f7, #eef3f7);
             background-size: 100% 100%, 100% 1px, 100% 1px, 100% 1px, 100% 100%;
             background-position: 0 0, 0 12%, 0 40%, 0 68%, 0 0;
             background-repeat: no-repeat;
@@ -608,13 +622,13 @@
             z-index: 15;
             right: 0.7rem;
             bottom: 0.6rem;
-            width: 4.7rem;
-            height: 7.5rem;
+            width: 9.4rem;
+            height: 15rem;
             pointer-events: none;
             filter: drop-shadow(0 3px 3px rgba(28,74,101,.2));
         }
         @media (max-width: 640px) {
-            .practice-mascot { width: 3.35rem; height: 5.5rem; right: .45rem; bottom: .4rem; }
+            .practice-mascot { width: 4.69rem; height: 7.7rem; right: .45rem; bottom: .4rem; }
         }
         /* Mantém o tamanho adequado da lista de letras. */
         #letter-selector { padding: 0.45rem 0.85rem 0.3rem 0.2rem !important; }
@@ -1623,7 +1637,9 @@
         fullscreenButton.setAttribute('aria-pressed', String(active));
         fullscreenButton.setAttribute('aria-label', active ? 'Desativar tela cheia' : 'Ativar tela cheia');
         fullscreenButton.title = active ? 'Desativar tela cheia' : 'Ativar tela cheia';
-        fullscreenButton.textContent = active ? '⤢' : '⛶';
+        fullscreenButton.innerHTML = active
+            ? '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4l-5 5M15 9h5M15 9V4M4 20l5-5M9 15H4M9 15v5"/></svg>'
+            : '⛶';
     };
     const enterFullscreen = async () => {
         if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
