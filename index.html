@@ -1169,7 +1169,12 @@
             let letterHeightRatio = 0.28;
             let baselineInGlyph = 1;
             if (letterCase === 'upper') {
-                letterHeightRatio = 0.56;
+                if ('GJYZ'.includes(currentLetter)) {
+                    letterHeightRatio = 0.84;
+                    baselineInGlyph = 2 / 3;
+                } else {
+                    letterHeightRatio = 0.56;
+                }
             } else if (lowerLetter === 'f') {
                 letterHeightRatio = 0.84;
                 baselineInGlyph = 2 / 3;
