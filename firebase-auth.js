@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { addDoc, collection, getFirestore, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -20,6 +20,7 @@ function showSetupMessage() {
   message.textContent = "Configure firebase-config.js com os dados do seu projeto Firebase para ativar o acesso.";
   submit.disabled = true;
   toggle.disabled = true;
+  resetButton.disabled = true;
 }
 function friendlyError(error) {
   const messages = {
@@ -44,6 +45,7 @@ toggle.addEventListener("click", () => {
   subtitle.textContent = createAccount ? "Cadastre seu e-mail para começar a praticar." : "Acesse sua conta para começar a aventura cursiva.";
   submit.textContent = createAccount ? "Criar conta" : "Entrar";
   toggle.textContent = createAccount ? "Já tenho conta · Voltar para login" : "Ainda não tenho conta · Criar conta";
+  resetButton.classList.toggle("hidden", createAccount);
   passwordInput.autocomplete = createAccount ? "new-password" : "current-password";
   message.textContent = "";
 });
@@ -68,6 +70,28 @@ form.addEventListener("submit", async event => {
     submit.textContent = createAccount ? "Criar conta" : "Entrar";
   }
 });
+
+resetButton.addEventListener("click", async () => {
+  if (!auth) return showSetupMessage();
+  const email = form.elements.email.value.trim();
+  if (!email) {
+    message.textContent = "Digite seu e-mail para receber o link de recuperação.";
+    form.elements.email.focus();
+    return;
+  }
+  message.textContent = "Enviando instruções de recuperação…";
+  resetButton.disabled = true;
+  try {
+    await sendPasswordResetEmail(auth, email);
+    message.textContent = "Se houver uma conta com esse e-mail, enviaremos as instruções para redefinir a senha.";
+  } catch (error) {
+    console.error("Falha ao solicitar recuperação de senha:", error);
+    message.textContent = friendlyError(error);
+  } finally {
+    resetButton.disabled = false;
+  }
+});
+
 document.getElementById("sign-out").addEventListener("click", () => { if (auth) signOut(auth); });
 if (!isConfigured) {
   showSetupMessage();

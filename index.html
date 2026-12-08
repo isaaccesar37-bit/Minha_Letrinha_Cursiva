@@ -732,6 +732,7 @@
       <p id="auth-message" class="text-sm text-rose-600" role="status" aria-live="polite"></p>
       <button id="auth-submit" class="w-full rounded-xl bg-sky-500 px-4 py-3 font-bold text-white shadow-md transition hover:bg-sky-600 disabled:opacity-60" type="submit">Entrar</button>
     </form>
+    <button id="auth-reset" class="mb-1 w-full text-sm font-semibold text-sky-700 hover:text-sky-900" type="button">Esqueci minha senha</button>
     <button id="auth-mode-toggle" class="mt-4 w-full text-sm font-semibold text-sky-700 hover:text-sky-900" type="button">Ainda não tenho conta · Criar conta</button>
     <p class="mt-5 text-center text-xs text-slate-400">Seu acesso é protegido pelo Firebase.</p>
   </section>
@@ -1791,9 +1792,11 @@
     const message = document.getElementById("auth-message");
     const submit = document.getElementById("auth-submit");
     const toggle = document.getElementById("auth-mode-toggle");
+const resetButton = document.getElementById("auth-reset");
     message.textContent = "Abra o site pelo GitHub Pages (HTTPS) para entrar. A cópia local não consegue conectar ao Firebase.";
     submit.disabled = true;
     toggle.disabled = true;
+    reset.disabled = true;
   }
 })();
 </script>
