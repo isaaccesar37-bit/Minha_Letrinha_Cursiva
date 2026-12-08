@@ -1,0 +1,86 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { addDoc, collection, getFirestore, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const gate = document.getElementById("auth-gate");
+const form = document.getElementById("auth-form");
+const message = document.getElementById("auth-message");
+const submit = document.getElementById("auth-submit");
+const toggle = document.getElementById("auth-mode-toggle");
+const title = document.getElementById("auth-title");
+const subtitle = document.getElementById("auth-subtitle");
+const passwordInput = document.getElementById("auth-password");
+const accountBar = document.getElementById("account-bar");
+const accountEmail = document.getElementById("account-email");
+let createAccount = false;
+
+const isConfigured = firebaseConfig.apiKey !== "SUA_API_KEY" && firebaseConfig.projectId !== "SEU_PROJECT_ID";
+function showSetupMessage() {
+  message.textContent = "Configure firebase-config.js com os dados do seu projeto Firebase para ativar o acesso.";
+  submit.disabled = true;
+  toggle.disabled = true;
+}
+function friendlyError(error) {
+  const messages = {
+    "auth/invalid-email": "Confira o formato do e-mail.",
+    "auth/invalid-credential": "E-mail ou senha incorretos.",
+    "auth/user-not-found": "Não encontramos uma conta com este e-mail.",
+    "auth/wrong-password": "Senha incorreta. Tente novamente.",
+    "auth/email-already-in-use": "Este e-mail já tem uma conta. Entre com sua senha.",
+    "auth/weak-password": "Use uma senha com pelo menos 6 caracteres.",
+    "auth/too-many-requests": "Muitas tentativas. Aguarde um pouco e tente novamente.",
+    "auth/network-request-failed": "Sem conexão com a internet. Verifique sua rede."
+  };
+  return messages[error.code] || "Não foi possível concluir. Confira os dados e tente novamente.";
+}
+toggle.addEventListener("click", () => {
+  createAccount = !createAccount;
+  title.textContent = createAccount ? "Crie sua conta" : "Entre para praticar";
+  subtitle.textContent = createAccount ? "Cadastre seu e-mail para começar a praticar." : "Acesse sua conta para começar a aventura cursiva.";
+  submit.textContent = createAccount ? "Criar conta" : "Entrar";
+  toggle.textContent = createAccount ? "Já tenho conta · Voltar para login" : "Ainda não tenho conta · Criar conta";
+  passwordInput.autocomplete = createAccount ? "new-password" : "current-password";
+  message.textContent = "";
+});
+const app = isConfigured ? initializeApp(firebaseConfig) : null;
+const auth = app ? getAuth(app) : null;
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!isConfigured) return showSetupMessage();
+  message.textContent = "";
+  submit.disabled = true;
+  submit.textContent = createAccount ? "Criando conta…" : "Entrando…";
+  try {
+    const email = form.elements.email.value.trim();
+    const password = passwordInput.value;
+    if (createAccount) await createUserWithEmailAndPassword(auth, email, password);
+    else await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    message.textContent = friendlyError(error);
+  } finally {
+    submit.disabled = false;
+    submit.textContent = createAccount ? "Criar conta" : "Entrar";
+  }
+});
+document.getElementById("sign-out").addEventListener("click", () => { if (auth) signOut(auth); });
+if (!isConfigured) {
+  showSetupMessage();
+} else {
+  const db = getFirestore(app);
+  onAuthStateChanged(auth, async user => {
+    if (!user) { gate.hidden = false; accountBar.classList.add("hidden"); return; }
+    gate.hidden = true;
+    accountBar.classList.remove("hidden");
+    accountEmail.textContent = user.email || "Conta conectada";
+    try {
+      await addDoc(collection(db, "access_logs"), {
+        uid: user.uid, email: user.email || null,
+        accessedAt: serverTimestamp(), userAgent: navigator.userAgent
+      });
+    } catch (error) {
+      console.error("Não foi possível registrar este acesso no Firestore:", error);
+      message.textContent = "Você entrou, mas o registro de acesso falhou. Confira as regras do Firestore.";
+    }
+  });
+}
