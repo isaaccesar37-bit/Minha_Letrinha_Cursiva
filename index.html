@@ -715,7 +715,7 @@
 <body class="bg-sky-50 min-h-screen flex flex-col items-center justify-between p-4 select-none">
 
 <div id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-  <section class="auth-card">
+  <section id="auth-main-view" class="auth-card">
     <div class="mb-5 text-center">
       <div class="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-sky-100 text-4xl" aria-hidden="true">✏️</div>
       <p class="mb-1 text-sm font-bold uppercase tracking-wide text-sky-600">Minha Letrinha</p>
@@ -734,6 +734,23 @@
     </form>
     <button id="auth-reset" class="mb-1 w-full text-sm font-semibold text-sky-700 hover:text-sky-900" type="button">Esqueci minha senha</button>
     <button id="auth-mode-toggle" class="mt-4 w-full text-sm font-semibold text-sky-700 hover:text-sky-900" type="button">Ainda não tenho conta · Criar conta</button>
+    <p class="mt-5 text-center text-xs text-slate-400">Seu acesso é protegido pelo Firebase.</p>
+  </section>
+  <section id="auth-recovery-view" class="auth-card" hidden aria-labelledby="auth-recovery-title">
+    <div class="mb-5 text-center">
+      <div class="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-sky-100 text-4xl" aria-hidden="true">✏️</div>
+      <p class="mb-1 text-sm font-bold uppercase tracking-wide text-sky-600">Minha Letrinha</p>
+      <h1 id="auth-recovery-title" class="text-2xl font-bold text-slate-800">Recuperar senha</h1>
+      <p class="mt-2 text-sm text-slate-500">Informe o e-mail da sua conta para receber as instruções de recuperação.</p>
+    </div>
+    <form id="auth-recovery-form" class="space-y-3" onsubmit="return false;">
+      <label class="block text-sm font-semibold text-slate-700" for="auth-recovery-email">E-mail
+        <input id="auth-recovery-email" name="email" type="email" autocomplete="email" required class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200">
+      </label>
+      <p id="auth-recovery-message" class="text-sm text-rose-600" role="status" aria-live="polite"></p>
+      <button id="auth-recovery-submit" class="w-full rounded-xl bg-sky-500 px-4 py-3 font-bold text-white shadow-md transition hover:bg-sky-600 disabled:opacity-60" type="submit">Enviar instruções</button>
+    </form>
+    <button id="auth-recovery-back" class="mt-4 w-full text-sm font-semibold text-sky-700 hover:text-sky-900" type="button">Voltar ao login</button>
     <p class="mt-5 text-center text-xs text-slate-400">Seu acesso é protegido pelo Firebase.</p>
   </section>
 </div>
@@ -1799,11 +1816,13 @@
     const message = document.getElementById("auth-message");
     const submit = document.getElementById("auth-submit");
     const toggle = document.getElementById("auth-mode-toggle");
-const resetButton = document.getElementById("auth-reset");
+    const resetButton = document.getElementById("auth-reset");
+    const recoverySubmit = document.getElementById("auth-recovery-submit");
     message.textContent = "Abra o site pelo GitHub Pages (HTTPS) para entrar. A cópia local não consegue conectar ao Firebase.";
     submit.disabled = true;
     toggle.disabled = true;
-    reset.disabled = true;
+    resetButton.disabled = true;
+    recoverySubmit.disabled = true;
   }
 })();
 </script>

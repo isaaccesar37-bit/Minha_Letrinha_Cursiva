@@ -8,6 +8,14 @@ const form = document.getElementById("auth-form");
 const message = document.getElementById("auth-message");
 const submit = document.getElementById("auth-submit");
 const toggle = document.getElementById("auth-mode-toggle");
+const resetButton = document.getElementById("auth-reset");
+const mainView = document.getElementById("auth-main-view");
+const recoveryView = document.getElementById("auth-recovery-view");
+const recoveryForm = document.getElementById("auth-recovery-form");
+const recoveryEmail = document.getElementById("auth-recovery-email");
+const recoveryMessage = document.getElementById("auth-recovery-message");
+const recoverySubmit = document.getElementById("auth-recovery-submit");
+const recoveryBack = document.getElementById("auth-recovery-back");
 const title = document.getElementById("auth-title");
 const subtitle = document.getElementById("auth-subtitle");
 const passwordInput = document.getElementById("auth-password");
@@ -21,6 +29,7 @@ function showSetupMessage() {
   submit.disabled = true;
   toggle.disabled = true;
   resetButton.disabled = true;
+  recoverySubmit.disabled = true;
 }
 function friendlyError(error) {
   const messages = {
@@ -71,24 +80,42 @@ form.addEventListener("submit", async event => {
   }
 });
 
-resetButton.addEventListener("click", async () => {
-  if (!auth) return showSetupMessage();
-  const email = form.elements.email.value.trim();
-  if (!email) {
-    message.textContent = "Digite seu e-mail para receber o link de recuperação.";
-    form.elements.email.focus();
+resetButton.addEventListener("click", () => {
+  recoveryEmail.value = form.elements.email.value.trim();
+  recoveryMessage.textContent = "";
+  mainView.hidden = true;
+  recoveryView.hidden = false;
+  gate.setAttribute("aria-labelledby", "auth-recovery-title");
+  recoveryEmail.focus();
+});
+recoveryBack.addEventListener("click", () => {
+  form.elements.email.value = recoveryEmail.value.trim();
+  recoveryView.hidden = true;
+  mainView.hidden = false;
+  gate.setAttribute("aria-labelledby", "auth-title");
+  form.elements.email.focus();
+});
+recoveryForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!auth) {
+    recoveryMessage.textContent = "Configure o Firebase para ativar a recuperação de senha.";
     return;
   }
-  message.textContent = "Enviando instruções de recuperação…";
-  resetButton.disabled = true;
+  const email = recoveryEmail.value.trim();
+  recoveryMessage.textContent = "Enviando instruções…";
+  recoverySubmit.disabled = true;
   try {
     await sendPasswordResetEmail(auth, email);
-    message.textContent = "Se houver uma conta com esse e-mail, enviaremos as instruções para redefinir a senha.";
+    recoveryMessage.classList.remove("text-rose-600");
+    recoveryMessage.classList.add("text-emerald-700");
+    recoveryMessage.textContent = "Se houver uma conta com esse e-mail, enviaremos as instruções para redefinir a senha.";
   } catch (error) {
     console.error("Falha ao solicitar recuperação de senha:", error);
-    message.textContent = friendlyError(error);
+    recoveryMessage.classList.remove("text-emerald-700");
+    recoveryMessage.classList.add("text-rose-600");
+    recoveryMessage.textContent = friendlyError(error);
   } finally {
-    resetButton.disabled = false;
+    recoverySubmit.disabled = false;
   }
 });
 
