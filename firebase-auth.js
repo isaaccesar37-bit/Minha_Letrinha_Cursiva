@@ -30,9 +30,13 @@ function friendlyError(error) {
     "auth/email-already-in-use": "Este e-mail já tem uma conta. Entre com sua senha.",
     "auth/weak-password": "Use uma senha com pelo menos 6 caracteres.",
     "auth/too-many-requests": "Muitas tentativas. Aguarde um pouco e tente novamente.",
-    "auth/network-request-failed": "Sem conexão com a internet. Verifique sua rede."
+    "auth/network-request-failed": "Sem conexão com a internet. Verifique sua rede.",
+    "auth/operation-not-allowed": "O método E-mail/senha não está habilitado no Firebase.",
+    "auth/unauthorized-domain": "Este domínio ainda não está autorizado no Firebase.",
+    "auth/configuration-not-found": "A configuração do Firebase Authentication não foi encontrada.",
+    "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "A chave da API no firebase-config.js não é válida."
   };
-  return messages[error.code] || "Não foi possível concluir. Confira os dados e tente novamente.";
+  return messages[error.code] || `Erro do Firebase (${error.code || "sem código"}). Confira a configuração e tente novamente.`;
 }
 toggle.addEventListener("click", () => {
   createAccount = !createAccount;
@@ -57,6 +61,7 @@ form.addEventListener("submit", async event => {
     if (createAccount) await createUserWithEmailAndPassword(auth, email, password);
     else await signInWithEmailAndPassword(auth, email, password);
   } catch (error) {
+    console.error("Falha no Firebase Authentication:", error);
     message.textContent = friendlyError(error);
   } finally {
     submit.disabled = false;
