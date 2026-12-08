@@ -1740,7 +1740,14 @@
     });
     document.addEventListener('fullscreenchange', updateFullscreenButton);
     fullscreenMedia.addEventListener?.('change', updateFullscreenButton);
-    if (localStorage.getItem('fullscreenEnabled') !== 'false') {
+    const isAppleTablet = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    const hasCoarseTouch = navigator.maxTouchPoints > 1 && window.matchMedia('(any-pointer: coarse)').matches;
+    const isMobileOrTablet = navigator.userAgentData?.mobile === true
+        || /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)
+        || isAppleTablet
+        || hasCoarseTouch;
+
+    if (isMobileOrTablet && localStorage.getItem('fullscreenEnabled') !== 'false') {
         document.addEventListener('pointerdown', event => {
             if (event.target.closest('#fullscreen-toggle')) return;
             enterFullscreen().catch(() => {});
