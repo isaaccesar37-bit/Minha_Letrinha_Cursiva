@@ -9,13 +9,10 @@ const message = document.getElementById("auth-message");
 const submit = document.getElementById("auth-submit");
 const toggle = document.getElementById("auth-mode-toggle");
 const resetButton = document.getElementById("auth-reset");
-const mainView = document.getElementById("auth-main-view");
-const recoveryView = document.getElementById("auth-recovery-view");
 const recoveryForm = document.getElementById("auth-recovery-form");
 const recoveryEmail = document.getElementById("auth-recovery-email");
 const recoveryMessage = document.getElementById("auth-recovery-message");
 const recoverySubmit = document.getElementById("auth-recovery-submit");
-const recoveryBack = document.getElementById("auth-recovery-back");
 const title = document.getElementById("auth-title");
 const subtitle = document.getElementById("auth-subtitle");
 const passwordInput = document.getElementById("auth-password");
@@ -80,21 +77,6 @@ form.addEventListener("submit", async event => {
   }
 });
 
-resetButton.addEventListener("click", () => {
-  recoveryEmail.value = form.elements.email.value.trim();
-  recoveryMessage.textContent = "";
-  mainView.hidden = true;
-  recoveryView.hidden = false;
-  gate.setAttribute("aria-labelledby", "auth-recovery-title");
-  recoveryEmail.focus();
-});
-recoveryBack.addEventListener("click", () => {
-  form.elements.email.value = recoveryEmail.value.trim();
-  recoveryView.hidden = true;
-  mainView.hidden = false;
-  gate.setAttribute("aria-labelledby", "auth-title");
-  form.elements.email.focus();
-});
 recoveryForm.addEventListener("submit", async event => {
   event.preventDefault();
   if (!auth) {
@@ -119,13 +101,32 @@ recoveryForm.addEventListener("submit", async event => {
   }
 });
 
-document.getElementById("sign-out").addEventListener("click", () => { if (auth) signOut(auth); });
+document.getElementById("sign-out").addEventListener("click", () => {
+  if (sessionStorage.getItem("letrinha-local-access") === "1") {
+    sessionStorage.removeItem("letrinha-local-access");
+    accountBar.classList.add("hidden");
+    gate.hidden = false;
+    return;
+  }
+  if (auth) signOut(auth);
+});
 if (!isConfigured) {
   showSetupMessage();
 } else {
   const db = getFirestore(app);
   onAuthStateChanged(auth, async user => {
-    if (!user) { gate.hidden = false; accountBar.classList.add("hidden"); return; }
+    if (!user) {
+      if (sessionStorage.getItem("letrinha-local-access") === "1") {
+        gate.hidden = true;
+        accountBar.classList.remove("hidden");
+        accountEmail.textContent = "Modo local";
+        return;
+      }
+      gate.hidden = false;
+      accountBar.classList.add("hidden");
+      return;
+    }
+    sessionStorage.removeItem("letrinha-local-access");
     gate.hidden = true;
     accountBar.classList.remove("hidden");
     accountEmail.textContent = user.email || "Conta conectada";
